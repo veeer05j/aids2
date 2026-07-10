@@ -17,7 +17,7 @@ grid = [[0,0,1,1,0,0,0,1,0,0],
 base = (6, 4)
 drone_location = (6, 4)
 
-#generate a random location for the lost hiker that is not an obstacle and not the base.
+#generates a random location for the lost hiker that is not an obstacle and not the base.
 def lost_hiker():
     while True:
         r = random.randint(0, 9)
