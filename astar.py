@@ -39,3 +39,54 @@ def get_neighbours(r, c):
                             and 0 <= base[1]+dc < len(grid[0]) 
                             and grid[base[0]+dr][base[1]+dc] == 0]
     return neighbors_from_base
+
+def astar(start, hiker):
+    queue = [(0, start)] #queue is the priprity ques which will explore the next lowest f cost
+    g_costs = {start: 0} #g cost  the calculation of lowest cost to reach a square.
+    came_from = {start: None} #came from is where the track the drone came from to make the path to the end
+
+    while queue:
+        queue = [(0, start)]
+    
+    # Track actual cost to reach each square
+    g_costs = {start: 0}
+    
+    # Track where we came from to reconstruct path
+    came_from = {start: None}
+    
+    while queue:
+        # Always explore lowest f cost square first
+        current_f, current = heapq.heappop(queue)
+        
+        # If we reached the hiker stop searching
+        if current == hiker:
+            break
+        
+        # Explore neighbours
+        for nr, nc, move_cost in get_neighbours(*current):
+            neighbour = (nr, nc)
+            
+            # Calculate new cost to reach this neighbour
+            new_g = g_costs[current] + move_cost
+            
+            # Only update if we found a cheaper path
+            if neighbour not in g_costs or new_g < g_costs[neighbour]:
+                g_costs[neighbour] = new_g
+                f_cost = new_g + heuristic(neighbour, hiker)
+                heapq.heappush(queue, (f_cost, neighbour))
+                came_from[neighbour] = current
+    
+    # Reconstruct path from hiker back to base
+    path = []
+    current = hiker
+    while current is not None:
+        path.append(current)
+        current = came_from[current]
+    path.reverse()
+    return path
+
+# Run the search
+hiker = lost_hiker()
+path = astar(base, hiker)
+print(f"Hiker found at {hiker}")
+print(f"Path: {path}")
